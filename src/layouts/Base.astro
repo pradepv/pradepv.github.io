@@ -1,12 +1,14 @@
 ---
 // The frame around every page: <head>, navigation, footer and theme switch.
-import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/baloo-thambi-2';
+import '@fontsource-variable/anek-tamil';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; wide?: boolean }
 const {
   title,
+  wide = false,
   description = 'Pradeep V builds custom storefronts and automations on Zoho Commerce with Liquid, Deluge and JavaScript.',
 } = Astro.props;
 const fullTitle = title ? `${title} | Pradeep V` : 'Pradeep V, Zoho Commerce developer';
@@ -44,16 +46,16 @@ const links = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header wrap">
+    <header class:list={["site-header", "wrap", { wide }]}>
       <a class="name" href="/">Pradeep V</a>
       <nav aria-label="Main">
         {links.map((l) => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
-        <button id="theme" type="button" aria-label="Switch between light and dark">
+        <button id="theme" type="button" aria-label="Switch between day and night">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor" /></svg>
         </button>
       </nav>
     </header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main" class:list={{ wrap: !wide }}><slot /></main>
     <footer class="site-footer wrap">
       <p>Want to talk about Zoho Commerce? Message me on <a href="https://www.linkedin.com/in/pradep/">LinkedIn</a>, or look through my code on <a href="https://github.com/pradepv">GitHub</a>.</p>
     </footer>

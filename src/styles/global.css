@@ -1,38 +1,48 @@
-/* Colours. Change a value here and it changes everywhere.
-   Blue, green and amber are only used to match a control with its part of the link. */
+/* Colours come from painted shop fronts. Change a value here and it changes everywhere. */
 :root {
+  --display: 'Baloo Thambi 2 Variable', system-ui, sans-serif;
+  --body: 'Anek Tamil Variable', system-ui, sans-serif;
   color-scheme: light;
+  --sky: #9adcf0;
   --bg: #ffffff;
-  --panel: #eef3f8;
-  --ink: #14233a;
-  --muted: #51617a;
-  --line: #c9d5e2;
-  --blue: #0b5cc4;
-  --green: #0a7048;
-  --amber: #975000;
+  --panel: #e3f5fa;
+  --ink: #1a2145;
+  --muted: #535c80;
+  --line: #bcd6e2;
+  --pink: #c21857;
+  --marigold: #ffb516;
+  --blue: #2445c4;
+  --green: #08706b;
+  --amber: #96500a;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f1c30;
-  --panel: #192a43;
-  --ink: #edf3fa;
-  --muted: #a9b9ce;
-  --line: #34496a;
-  --blue: #8bbcff;
-  --green: #72d6a6;
-  --amber: #f6bd6b;
+  --sky: #1c2158;
+  --bg: #171b47;
+  --panel: #242a63;
+  --ink: #fff8ec;
+  --muted: #b6bce6;
+  --line: #444c93;
+  --pink: #ff8fb4;
+  --marigold: #ffc23d;
+  --blue: #9db4ff;
+  --green: #6fe0d6;
+  --amber: #ffc56b;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0f1c30;
-    --panel: #192a43;
-    --ink: #edf3fa;
-    --muted: #a9b9ce;
-    --line: #34496a;
-    --blue: #8bbcff;
-    --green: #72d6a6;
-    --amber: #f6bd6b;
+    --sky: #1c2158;
+    --bg: #171b47;
+    --panel: #242a63;
+    --ink: #fff8ec;
+    --muted: #b6bce6;
+    --line: #444c93;
+    --pink: #ff8fb4;
+    --marigold: #ffc23d;
+    --blue: #9db4ff;
+    --green: #6fe0d6;
+    --amber: #ffc56b;
   }
 }
 
@@ -41,27 +51,31 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  font: 400 1.125rem/1.55 var(--body);
 }
 .wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
-h1, h2, h3 { line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.25rem, 5.2vw, 3.75rem); font-weight: 750; }
-h2 { font-size: 1.625rem; font-weight: 700; }
-h3 { font-size: 1.25rem; font-weight: 700; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.25rem, 5.2vw, 3.75rem); }
+h2 { font-size: 1.85rem; }
+h3 { font-size: 1.4rem; }
 p { margin: 0; max-width: 66ch; }
 a { color: var(--blue); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 3px; }
-.button { display: inline-block; padding: 0.65rem 1.1rem; border: 2px solid var(--blue); border-radius: 6px; font-size: 1.0625rem; font-weight: 700; text-decoration: none; }
-.button:hover { background: var(--blue); color: var(--bg); }
+.button { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0.35rem 1.15rem; border: 3px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); font: 700 1.0625rem var(--body); text-decoration: none; cursor: pointer; }
+.button.solid { background: var(--marigold); color: #1a2145; border-color: #1a2145; }
+.button:hover { background: var(--panel); }
+.button.solid:hover { background: #ffc94f; }
+.button:active { transform: translateY(2px); }
 code, pre { font-family: 'JetBrains Mono Variable', monospace; font-size: 0.9em; }
 .muted { color: var(--muted); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: 0.5rem 1rem; z-index: 2; }
 
-.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4.75rem; }
+.site-header.wide { width: min(100% - 2.5rem, 80rem); }
 .site-header a { color: var(--ink); text-decoration: none; }
-.site-header .name { font-weight: 750; white-space: nowrap; }
+.site-header .name { font: 800 1.6rem/1 var(--display); white-space: nowrap; }
 .site-header nav { display: flex; align-items: center; gap: clamp(0.75rem, 3vw, 1.75rem); }
 .site-header nav a { padding-block: 0.5rem; }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }

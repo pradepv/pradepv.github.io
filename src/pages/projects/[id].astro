@@ -2,6 +2,7 @@
 // Makes one page for every file in src/content/projects.
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BuyNowDemo from '../../components/BuyNowDemo.astro';
 
 export async function getStaticPaths() {
   return (await getCollection('projects')).map((project) => ({ params: { id: project.id }, props: { project } }));
@@ -16,5 +17,10 @@ const { Content } = await render(project);
     <p class="muted">{project.data.tech.join(', ')}</p>
     {project.data.repo && <p><a href={project.data.repo}>View the code on GitHub</a></p>}
   </div>
+  {project.id === 'multi-store-buy-now' && <div class="demo-wrap"><BuyNowDemo /></div>}
   <article class="prose"><Content /></article>
 </Base>
+
+<style>
+  .demo-wrap { margin-bottom: 3rem; }
+</style>

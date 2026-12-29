@@ -1,0 +1,157 @@
+---
+// The homepage street. The text for each stop is normal HTML, so it still works if 3D doesn't.
+const stops = [
+  { id: 'start', label: 'Start' },
+  { id: 'sync', label: 'Main store' },
+  { id: 'eye', label: 'Opticals' },
+  { id: 'notes', label: 'Tea stall' },
+  { id: 'about', label: 'Photo studio' },
+  { id: 'resume', label: 'Xerox' },
+];
+---
+<section class="street" id="street" aria-label="Pradeep's street">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="cards" aria-live="polite">
+    <div class="card hello" data-stop="start">
+      <p class="vanakkam" lang="ta">வணக்கம்</p>
+      <h1>I build online shops. Come see my street.</h1>
+      <p>I'm Pradeep, a Zoho Commerce developer from Tiruvannamalai. Each shop here is something I made or learned.</p>
+      <button class="button solid" type="button" data-go="sync">Start the ride</button>
+    </div>
+
+    <div class="card" data-stop="sync" hidden>
+      <h2>Main store</h2>
+      <p>One shop holds all the products. I built the system that copies them to every brand shop and brings all buyers back to one checkout.</p>
+      <div class="try">
+        <p>Send a product to all three shops:</p>
+        <div class="swatches">
+          <button type="button" data-send="#e5326e" style="--c:#e5326e"><span class="sr">Send pink boxes</span></button>
+          <button type="button" data-send="#ffb516" style="--c:#ffb516"><span class="sr">Send yellow boxes</span></button>
+          <button type="button" data-send="#0f9f98" style="--c:#0f9f98"><span class="sr">Send teal boxes</span></button>
+          <button type="button" data-send="#2b50d8" style="--c:#2b50d8"><span class="sr">Send blue boxes</span></button>
+        </div>
+      </div>
+      <a class="button solid" href="/projects/multi-store-buy-now/">See how I built it</a>
+    </div>
+
+    <div class="card" data-stop="eye" hidden>
+      <h2>Opticals</h2>
+      <p>A mouse you move with your eyes. A webcam follows your eye, and a blink is a click. The big eye on the roof is following you now.</p>
+      <a class="button solid" href="/projects/eye-controlled-mouse/">See how it works</a>
+    </div>
+
+    <div class="card" data-stop="notes" hidden>
+      <h2>Tea stall</h2>
+      <p>Where developers talk about what broke today. I write short notes on problems I hit in Zoho Commerce and what fixed them.</p>
+      <a class="button solid" href="/notes/">Read my notes</a>
+    </div>
+
+    <div class="card" data-stop="about" hidden>
+      <h2>Photo studio</h2>
+      <p>I work at AshPro Technologies with Liquid, Deluge and JavaScript. Zoho has certified me in Commerce, Expense and Procurement.</p>
+      <a class="button solid" href="/about/">More about me</a>
+    </div>
+
+    <div class="card" data-stop="resume" hidden>
+      <h2>Xerox</h2>
+      <p>Last stop. Take a copy of my resume, or send me a message.</p>
+      <div class="row">
+        <a class="button solid" href="/Pradeep-V-Resume.pdf" download>Download resume</a>
+        <a class="button" href="https://www.linkedin.com/in/pradep/">Message on LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="stops" aria-label="Stops on the street">
+    {stops.map((s) => <button type="button" data-go={s.id} aria-current={s.id === 'start' ? 'true' : undefined}>{s.label}</button>)}
+  </nav>
+</section>
+
+<script>
+  const root = document.getElementById('street')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-stop]')];
+  const buttons = [...root.querySelectorAll<HTMLElement>('.stops [data-go]')];
+
+  function show(id: string) {
+    for (const c of cards) c.hidden = c.dataset.stop !== id;
+    for (const b of buttons) {
+      const on = b.dataset.go === id;
+      b.toggleAttribute('aria-current', on);
+      if (on) { b.setAttribute('aria-current', 'true'); b.parentElement!.scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); }
+    }
+  }
+  const isNight = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+
+  // Without 3D, the buttons still switch between the cards.
+  let go = show;
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
+    if (b) go(b.dataset.go!);
+  });
+
+  async function start() {
+    try {
+      // The signboards are painted with these fonts, so wait for them first.
+      await Promise.all([document.fonts.load('800 40px "Baloo Thambi 2 Variable"'), document.fonts.load('600 40px "Anek Tamil Variable"')]);
+      const { startStreet } = await import('../scripts/street');
+      const street = startStreet(root.querySelector('canvas')!, show);
+      go = street.go;
+      street.setNight(isNight());
+      new MutationObserver(() => street.setNight(isNight())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => street.setNight(isNight()));
+      root.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-send]');
+        if (b) street.send(b.dataset.send!);
+      });
+      addEventListener('keydown', (e) => {
+        if (scrollY > innerHeight * 0.6 || e.altKey || e.metaKey || e.ctrlKey) return;
+        if (e.key === 'ArrowRight') street.next(1);
+        if (e.key === 'ArrowLeft') street.next(-1);
+      });
+      root.classList.add('ready');
+    } catch (err) {
+      console.warn('3D is not available, showing the simple version.', err);
+      root.classList.add('flat');
+    }
+  }
+  start();
+</script>
+
+<style>
+  .street { position: relative; height: calc(100svh - 4.75rem); min-height: 36rem; max-height: 60rem; background: var(--sky); overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 0.6s; }
+  .ready canvas { opacity: 1; }
+  .flat { background: var(--sky) url(/street.jpg) center / cover; }
+  .cards { position: absolute; left: max(1.25rem, calc(50vw - 40rem)); top: clamp(1.25rem, 6vh, 4rem); width: min(27rem, 100% - 2.5rem); pointer-events: none; }
+  .card { pointer-events: auto; background: var(--bg); color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; padding: 1.4rem 1.5rem 1.6rem; display: grid; gap: 0.9rem; justify-items: start; }
+  .card[hidden] { display: none; }
+  .card h2 { font-size: 2.1rem; }
+  .hello { background: none; border: 0; padding: 0; }
+  .hello h1 { font-size: clamp(2.6rem, 4.6vw, 4.1rem); line-height: 0.98; }
+  .hello p { font-size: 1.15rem; font-weight: 500; }
+  .vanakkam { font-family: var(--display); font-weight: 700; font-size: 1.6rem !important; color: var(--pink); line-height: 1.2; }
+  .try { display: grid; gap: 0.5rem; }
+  .swatches, .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .swatches button { width: 2.9rem; height: 2.9rem; border: 3px solid var(--ink); border-radius: 8px; background: var(--c); cursor: pointer; }
+  .swatches button:active { transform: translateY(3px); }
+  .stops { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; max-width: calc(100% - 1.5rem); overflow-x: auto; scrollbar-width: none; background: var(--bg); border: 3px solid var(--ink); border-radius: 12px; }
+  .stops button { flex: none; min-height: 2.9rem; padding: 0 1.05rem; border: 0; background: none; color: var(--ink); font: 600 1rem var(--body); cursor: pointer; }
+  .stops button:hover { background: var(--panel); }
+  .stops button[aria-current] { background: var(--marigold); color: #1a2145; }
+  .stops button:focus-visible { outline-offset: -4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* On a phone the shops are on top and the card sits below them. */
+  @media (max-width: 52rem) {
+    .cards { left: 0.75rem; right: 0.75rem; width: auto; top: auto; bottom: 5rem; }
+    .card, .hello { background: var(--bg); border: 3px solid var(--ink); padding: 0.95rem 1.1rem 1.1rem; gap: 0.6rem; }
+    .card h2 { font-size: 1.6rem; }
+    .card p { font-size: 1.05rem; line-height: 1.4; }
+    .hello h1 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
+    .vanakkam { font-size: 1.25rem !important; }
+    .stops { left: 0.75rem; right: 0.75rem; transform: none; }
+  }
+</style>
