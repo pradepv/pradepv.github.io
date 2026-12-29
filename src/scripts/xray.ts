@@ -12,7 +12,7 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
   // Quality steps, best first: how sharp to draw the phone, and how smooth its edges are.
   // The page moves up and down this list by itself, depending on how fast the computer is.
-  const QUALITY = [[1.5, 4], [1.25, 4], [1.25, 2], [1, 2], [1, 0], [0.85, 0]];
+  const QUALITY = [[1.5, 4], [1.25, 4], [1.25, 2], [1, 2], [1.1, 0], [0.75, 0]];
   let level = 3, tooHigh = -1;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   const photo = new THREE.Scene(), film = new THREE.Scene();
@@ -160,16 +160,17 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     }
     return 0;
   }
-  let slow = 0, fast = 0, count = 0, sum = 0, born = 0;
+  let retry = 0, wait = 4000, slow = 0, fast = 0, count = 0, sum = 0, born = 0;
   function tune(took: number, now: number) {
     born ||= now;
     if (now - born < 1800 || took > 300) return; // loading always stutters, so ignore the start
     sum += took;
     if (++count < 30) return;
     const avg = sum / count; count = sum = 0;
-    slow = avg > 24 ? slow + 1 : 0; fast = avg < 17.6 ? fast + 1 : 0;
-    if (slow >= 2) { slow = 0; tooHigh = level; setLevel(level + 1); }
-    else if (fast >= 5 && level - 1 > tooHigh) { fast = 0; setLevel(level - 1); }
+    slow = avg > 27 ? slow + 1 : 0; fast = avg < 17.6 ? fast + 1 : 0;
+    if (slow >= 2) { slow = 0; tooHigh = level; retry = now + wait; wait *= 2; setLevel(level + 1); }
+    if (now > retry) tooHigh = -1; // a slow moment may have passed, so try again later
+    if (fast >= 4 && level - 1 > tooHigh) { fast = 0; setLevel(level - 1); }
   }
   function frame(now: number) {
     requestAnimationFrame(frame);
