@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+
+const zoho = 'https://zoho-finance-training.trainercentralsite.in/credential-validation?credentialId=';
+const certifications = [
+  { name: 'Zoho Commerce Partner Certification', date: 'December 2026', link: zoho + 'CJUJT1YNKVG7P' },
+  { name: 'Zoho Expense Partner Certification', date: 'November 2026', link: zoho + 'KNXI9LEVMNHE4' },
+  { name: 'Zoho Procurement Partner Certification', date: 'November 2026', link: zoho + 'CWB607RCANHH1' },
+  { name: 'CCNA: Introduction to Networks, Cisco', date: 'May 2023', link: 'https://www.credly.com/badges/4bb720a8-4dfd-47a0-9e4a-824cda53bf01' },
+];
+const history = [
+  { role: 'Developer', place: 'AshPro Technologies, Zoho Authorised Partner', dates: 'September 2025 to now', text: 'I build and maintain Zoho Commerce storefronts, and the automations that connect them.' },
+  { role: 'Java intern', place: 'Shiash Info Solutions', dates: 'February to May 2024', text: 'Remote internship with a project on securing data with encrypted k-nearest-neighbour search.' },
+  { role: 'B.Tech in Information Technology', place: 'Arunai Engineering College, Anna University', dates: 'Graduated 2025', text: 'First Class, CGPA 8.24.' },
+];
+---
+<Base title="About" description="Pradeep V: work history, education and Zoho certifications.">
+  <div class="page-head">
+    <h1>About me</h1>
+    <p>I'm a Zoho developer from Tiruvannamalai, Tamil Nadu. I mostly work on Zoho Commerce: themes in Liquid, automations in Deluge, and the JavaScript that holds the two together.</p>
+    <p>I use this site to keep my projects in one place and to write down what I learn from them.</p>
+  </div>
+
+  <section>
+    <h2>Work and education</h2>
+    <ul class="list">
+      {history.map((h) => (
+        <li><h3>{h.role}</h3><p>{h.place}</p><p class="muted">{h.dates}</p><p>{h.text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Certifications</h2>
+    <ul class="certs">
+      {certifications.map((c) => (
+        <li><a href={c.link}>{c.name}</a><span class="muted">{c.date}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  section { margin-top: 3rem; }
+  section > h2 { margin-bottom: 1.25rem; }
+  .certs { list-style: none; margin: 0; padding: 0; }
+  .certs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 0.9rem; border-top: 1px solid var(--line); }
+</style>

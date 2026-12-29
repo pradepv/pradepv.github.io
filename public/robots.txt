@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pradepv.github.io/sitemap-index.xml

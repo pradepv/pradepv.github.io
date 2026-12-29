@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Projects" description="Projects by Pradeep V: Zoho Commerce, JavaScript and Python.">
+  <div class="page-head"><h1>Projects</h1><p>What each one solves, how it works, and what I would change.</p></div>
+  <ul class="list">
+    {projects.map((p) => (
+      <li>
+        <h2><a href={`/projects/${p.id}/`}>{p.data.title}</a></h2>
+        <p>{p.data.summary}</p>
+        <p class="muted">{p.data.tech.join(', ')}</p>
+      </li>
+    ))}
+  </ul>
+</Base>

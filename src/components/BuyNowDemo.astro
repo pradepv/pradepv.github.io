@@ -1,0 +1,109 @@
+---
+// A small version of my real Buy Now flow. Nothing is sent anywhere.
+---
+<section class="demo" aria-labelledby="demo-title">
+  <div class="store">
+    <h2 id="demo-title">Brand store</h2>
+    <p class="muted">Try it. Pick an amount and press Buy Now.</p>
+    <div class="product">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><path d="M20 34h48v30a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z" fill="var(--blue)" /><path d="M68 42h6a10 10 0 0 1 0 20h-6" fill="none" stroke="var(--blue)" stroke-width="6" /><path d="M34 24c-4-5 4-7 0-13M50 24c-4-5 4-7 0-13" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" /></svg>
+      <div>
+        <strong>Coffee mug</strong>
+        <div class="qty">
+          <button type="button" id="minus" aria-label="One less">−</button>
+          <output id="qty" aria-label="Quantity" aria-live="polite">1</output>
+          <button type="button" id="plus" aria-label="One more">+</button>
+        </div>
+      </div>
+    </div>
+    <label class="addon"><input type="checkbox" id="addon" /> <span>Add a coaster</span></label>
+    <button type="button" id="buy">Buy Now</button>
+  </div>
+
+  <div class="link">
+    <h2>Link it builds</h2>
+    <code><span class="b">mainstore.com/products/mug</span>#ap_buynow=1<span class="a" id="u-qty">&amp;qty=1</span><span class="g" id="u-add"></span></code>
+  </div>
+
+  <div class="main-store" id="checkout">
+    <h2>Main store checkout</h2>
+    <div id="cart" aria-live="polite"><p class="muted">Empty until you press Buy Now.</p></div>
+  </div>
+</section>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const addon = $<HTMLInputElement>('addon');
+  let qty = 1;
+
+  // Redraw the quantity and the link whenever something changes.
+  function update() {
+    $('qty').textContent = String(qty);
+    $('u-qty').textContent = `&qty=${qty}`;
+    $('u-add').textContent = addon.checked ? '&addons=coaster|1' : '';
+  }
+  // Same limit as the real script: 1 to 999.
+  function change(by: number) { qty = Math.min(999, Math.max(1, qty + by)); update(); }
+
+  $('minus').addEventListener('click', () => change(-1));
+  $('plus').addEventListener('click', () => change(1));
+  addon.addEventListener('change', update);
+
+  // The "main store" reads the link again, exactly like the real receiver.
+  $('buy').addEventListener('click', () => {
+    const hash = `ap_buynow=1${$('u-qty').textContent}${$('u-add').textContent}`;
+    const data = new URLSearchParams(hash);
+    const items: [string, string, string][] = [['Coffee mug', data.get('qty') ?? '1', 'a']];
+    if (data.get('addons')) items.push(['Coaster', data.get('addons')!.split('|')[1], 'g']);
+
+    const list = document.createElement('ul');
+    for (const [name, count, colour] of items) {
+      const li = document.createElement('li');
+      const n = document.createElement('span');
+      n.className = colour;
+      n.textContent = `× ${count}`;
+      li.append(name, n);
+      list.append(li);
+    }
+    $('cart').replaceChildren(list);
+    const box = $('checkout');
+    box.classList.remove('arrived');
+    void box.offsetWidth; // restarts the animation
+    box.classList.add('arrived');
+  });
+  update();
+</script>
+
+<style>
+  .demo { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-radius: 10px; }
+  .demo > div { padding: clamp(1.25rem, 3vw, 2rem); }
+  .demo h2 { font-size: 1.0625rem; letter-spacing: 0; margin-bottom: 0.35rem; }
+  .store { grid-row: 1 / 3; border-right: 1px solid var(--line); display: grid; gap: 1.1rem; align-content: start; }
+  .store h2 { margin: 0 0 -0.9rem; }
+  .product { display: flex; align-items: center; gap: 1.25rem; }
+  .product svg { width: 6rem; flex: none; }
+  .qty { display: flex; align-items: center; margin-top: 0.4rem; }
+  .qty button { width: 2.75rem; height: 2.75rem; font: inherit; font-size: 1.25rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .qty output { min-width: 3.25rem; text-align: center; font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+  .addon { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; }
+  .addon input { width: 1.2rem; height: 1.2rem; accent-color: var(--green); }
+  .addon:has(:checked) span { color: var(--green); font-weight: 600; }
+  #buy { min-height: 3rem; border: 0; border-radius: 6px; background: var(--blue); color: var(--bg); font: inherit; font-weight: 700; cursor: pointer; }
+  #buy:active { transform: translateY(1px); }
+  .link { border-bottom: 1px solid var(--line); min-height: 9.5rem; }
+  .link code { overflow-wrap: anywhere; line-height: 1.7; color: var(--muted); }
+  .b { color: var(--blue); }
+  .demo :global(.a) { color: var(--amber); font-weight: 700; }
+  .demo :global(.g) { color: var(--green); font-weight: 700; }
+  .main-store { min-height: 9.5rem; }
+  .main-store :global(ul) { list-style: none; margin: 0; padding: 0; }
+  .main-store :global(li) { display: flex; justify-content: space-between; padding-block: 0.35rem; }
+  .arrived #cart { animation: arrive 0.35s ease-out; }
+  @keyframes arrive { from { transform: translateX(-1.5rem); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .arrived #cart { animation: none; } }
+  @media (max-width: 44rem) {
+    .demo { grid-template-columns: minmax(0, 1fr); }
+    .store { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .link, .main-store { min-height: 7.5rem; }
+  }
+</style>

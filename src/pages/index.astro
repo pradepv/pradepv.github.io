@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BuyNowDemo from '../components/BuyNowDemo.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const notes = (await getCollection('notes')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+---
+<Base>
+  <section class="hero">
+    <h1>I build storefronts and automations on Zoho Commerce.</h1>
+    <p>I'm Pradeep, a developer at AshPro Technologies in Tamil Nadu, India. I work with Liquid, Deluge and JavaScript. Below is a small working copy of something I built: a Buy Now button on one store that checks out on another.</p>
+  </section>
+
+  <BuyNowDemo />
+  <p class="after"><a href="/projects/multi-store-buy-now/">Read how the real one works</a></p>
+
+  <section class="block">
+    <h2>Projects</h2>
+    <ul class="list">
+      {projects.map((p) => (
+        <li>
+          <h3><a href={`/projects/${p.id}/`}>{p.data.title}</a></h3>
+          <p>{p.data.summary}</p>
+          <p class="muted">{p.data.tech.join(', ')}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>What I learned</h2>
+    <ul class="list">
+      {notes.map((n) => (
+        <li>
+          <h3><a href={`/notes/${n.id}/`}>{n.data.title}</a></h3>
+          <p>{n.data.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.25rem); display: grid; gap: 1.25rem; }
+  .hero h1 { max-width: 17ch; }
+  .hero p { font-size: 1.1875rem; }
+  .after { margin-top: 1rem; }
+  .block { margin-top: clamp(4rem, 9vw, 6rem); }
+  .block > h2 { margin-bottom: 1.5rem; }
+</style>
