@@ -1,0 +1,133 @@
+---
+// A small working model of my multi-store sync. Change the main store and the ticked stores follow.
+import Lamp from './Lamp.astro';
+const stores = [
+  { id: 'a', name: 'Northlight', button: 'Add to cart' },
+  { id: 'b', name: 'Studio Oru', button: 'Buy now' },
+  { id: 'c', name: 'DESKED', button: 'Order' },
+];
+---
+<figure class="sync" id="sync">
+  <div class="main">
+    <div class="bar"><strong>Main store</strong><span class="state" role="status">All stores up to date</span></div>
+    <div class="product">
+      <div class="pic"><Lamp /></div>
+      <div><b>Arc desk lamp</b><span class="sku">SKU LAMP-01</span></div>
+    </div>
+    <div class="field">
+      <span id="price-label">Price</span>
+      <div class="stepper" role="group" aria-labelledby="price-label">
+        <button type="button" data-step="-100" aria-label="Lower the price by 100 rupees">−</button>
+        <output>₹2,400</output>
+        <button type="button" data-step="100" aria-label="Raise the price by 100 rupees">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <span>Colour</span>
+      <div class="colours">
+        {[['Green', '#1f6b52'], ['Orange', '#e2703a'], ['Blue', '#3b63c4']].map(([n, c], i) => (
+          <label style={`--c:${c}`}><input type="radio" name="lamp" value={c} checked={i === 0} /><i></i><span class="sr">{n}</span></label>
+        ))}
+      </div>
+    </div>
+    <fieldset>
+      <legend>Sync to</legend>
+      {stores.map((s) => <label><input type="checkbox" value={s.id} checked /> {s.name}</label>)}
+    </fieldset>
+  </div>
+
+  <svg class="wires" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+    <path data-wire="a" d="M0 150C60 150 40 50 100 50" /><path data-wire="b" d="M0 150H100" /><path data-wire="c" d="M0 150C60 150 40 250 100 250" />
+  </svg>
+
+  <div class="stores">
+    {stores.map((s) => (
+      <div class={`store ${s.id}`} data-store={s.id}>
+        <div class="pic"><Lamp /></div>
+        <div class="info">
+          <span class="brand">{s.name}</span>
+          <b>Arc desk lamp</b>
+          <span class="price">₹2,400</span>
+          <span class="cta" aria-hidden="true">{s.button}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption>Try it: change the price or colour, or untick a store. This is a small model of the sync I built. The lamp and the stores are made up.</figcaption>
+</figure>
+
+<script>
+  const root = document.getElementById('sync')!;
+  const state = root.querySelector<HTMLElement>('.state')!;
+  const out = root.querySelector('output')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let price = 2400, colour = '#1f6b52', job = 0;
+  const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+  function save() {
+    out.textContent = rupees(price);
+    root.querySelector<HTMLElement>('.main')!.style.setProperty('--lamp', colour);
+    const mine = ++job; // a newer change cancels an older one
+    const ticked = [...root.querySelectorAll<HTMLInputElement>('fieldset input:checked')].map((i) => i.value);
+    if (!ticked.length) { state.textContent = 'No stores ticked'; return; }
+    state.textContent = 'Syncing';
+    ticked.forEach((id, i) => {
+      const wire = root.querySelector<SVGPathElement>(`[data-wire="${id}"]`)!;
+      wire.classList.remove('run'); wire.getBoundingClientRect(); wire.classList.add('run');
+      setTimeout(() => {
+        if (mine !== job) return;
+        const store = root.querySelector<HTMLElement>(`[data-store="${id}"]`)!;
+        store.querySelector('.price')!.textContent = rupees(price);
+        store.style.setProperty('--lamp', colour);
+        if (i === ticked.length - 1) state.textContent = ticked.length === 3 ? 'All stores up to date' : `${ticked.length} of 3 stores updated`;
+      }, still ? 0 : 520 + i * 170);
+    });
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { price = Math.min(9900, Math.max(500, price + Number(b.dataset.step))); save(); }));
+  root.querySelectorAll<HTMLInputElement>('.colours input').forEach((r) => r.addEventListener('change', () => { colour = r.value; save(); }));
+  root.querySelectorAll<HTMLInputElement>('fieldset input').forEach((c) => c.addEventListener('change', () => {
+    const id = c.value;
+    root.querySelector(`[data-store="${id}"]`)!.classList.toggle('off', !c.checked);
+    root.querySelector(`[data-wire="${id}"]`)!.classList.toggle('off', !c.checked);
+    save();
+  }));
+</script>
+
+<style>
+  .sync { --lamp: #1f6b52; margin: 0; padding: clamp(1rem, 3.5vw, 3.25rem); padding-bottom: clamp(1rem, 2.4vw, 2rem); background: #123f33; border-radius: 20px; display: grid; grid-template-columns: minmax(17rem, 5fr) minmax(3rem, 1.6fr) 7fr; color: #17211e; }
+  .main { background: #fff; border-radius: 12px; padding: 1.5rem; display: grid; gap: 1.25rem; align-content: start; }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .state { font-size: 0.9375rem; color: #1a6a50; }
+  .product { display: flex; align-items: center; gap: 1rem; }
+  .product .pic { width: 5.5rem; background: #eef2f0; border-radius: 8px; padding: 0.4rem; flex: none; }
+  .pic :global(svg) { display: block; width: 100%; } .pic :global(path), .pic :global(circle) { transition: fill 0.25s; }
+  .product b { display: block; font-size: 1.125rem; } .sku { font-size: 0.9375rem; color: #5a6863; }
+  .field { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #dfe6e3; }
+  .stepper { display: flex; align-items: center; }
+  .stepper button { width: 2.75rem; height: 2.75rem; border: 1px solid #c3cfca; background: #fff; border-radius: 8px; font: 500 1.25rem/1 inherit; color: inherit; cursor: pointer; } .stepper button:hover { background: #eef2f0; }
+  output { min-width: 5.5rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .colours { display: flex; gap: 0.25rem; } .colours label { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+  .colours input { position: absolute; opacity: 0; } .colours i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--c); }
+  .colours input:checked + i { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #17211e; } .colours input:focus-visible + i { outline: 3px solid #3b63c4; outline-offset: 6px; }
+  fieldset { border: 0; border-top: 1px solid #dfe6e3; margin: 0; padding: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; } legend { float: left; width: 100%; padding: 0; }
+  fieldset label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; cursor: pointer; } fieldset input { width: 1.125rem; height: 1.125rem; accent-color: #1a6a50; }
+  .wires { width: 100%; height: 100%; overflow: visible; }
+  .wires path { fill: none; stroke: #5f9583; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: opacity 0.2s; } .wires .off { opacity: 0.2; }
+  .wires .run { animation: run 0.75s ease-out; } @keyframes run { 0% { stroke: #d6f5e6; stroke-width: 4; } 100% { stroke: #5f9583; stroke-width: 1.5; } }
+  .stores { display: grid; gap: 0.875rem; }
+  .store { display: grid; grid-template-columns: 34% 1fr; border-radius: 12px; overflow: hidden; background: #fff; transition: opacity 0.2s; } .store.off { opacity: 0.38; }
+  .store .pic { display: grid; place-items: center; padding: 0.6rem; } .store .pic :global(svg) { max-width: 7rem; }
+  .info { padding: 0.9rem 1.1rem; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 0.15rem 1rem; } .brand { grid-column: 1 / -1; font-size: 0.9375rem; }
+  .info b { font-weight: 500; } .price { font-weight: 600; font-variant-numeric: tabular-nums; } .cta { grid-column: 1 / -1; justify-self: start; margin-top: 0.5rem; font-size: 0.9375rem; padding: 0.3rem 0.9rem; }
+  .a .pic { background: #e6ecf5; } .a .brand { font-weight: 700; color: #28416f; } .a .cta { background: #28416f; color: #fff; border-radius: 99px; }
+  .b .pic { background: #f7ded0; } .b .brand { font-family: Georgia, serif; font-style: italic; font-size: 1.0625rem; color: #8a3f1c; } .b .cta { border: 1px solid #8a3f1c; color: #8a3f1c; }
+  .c { background: #1b1d22; color: #fff; } .c .pic { background: #f4d35e; } .c .brand { font-weight: 800; } .c .cta { background: #f4d35e; color: #1b1d22; font-weight: 600; border-radius: 4px; }
+  figcaption { grid-column: 1 / -1; margin-top: 1.5rem; color: #cfe3da; font-size: 1rem; max-width: 62ch; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 56rem) {
+    .sync { grid-template-columns: 1fr; margin-inline: -0.5rem; border-radius: 16px; }
+    .wires { height: 1.25rem; opacity: 0; } .main { padding: 1.1rem; gap: 1rem; }
+    .stores { gap: 0.6rem; } .store { grid-template-columns: 5.5rem 1fr; } .info { padding: 0.65rem 0.9rem; } .cta { display: none; }
+    figcaption { padding: 0 0.25rem 0.25rem; margin-top: 1.1rem; }
+  }
+</style>
