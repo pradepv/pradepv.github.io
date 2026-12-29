@@ -5,20 +5,11 @@ import '@fontsource-variable/jetbrains-mono';
 import { getCollection } from 'astro:content';
 import SyncDemo from '../components/SyncDemo.astro';
 import Lamp from '../components/Lamp.astro';
+import WhatIDo from '../components/WhatIDo.astro';
+import Career from '../components/Career.astro';
+import Certificates from '../components/Certificates.astro';
 
 const notes = (await getCollection('notes')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
-const zoho = 'https://zoho-finance-training.trainercentralsite.in/credential-validation?credentialId=';
-const certs = [
-  ['Zoho Commerce Partner', 'December 2026', zoho + 'CJUJT1YNKVG7P'],
-  ['Zoho Expense Partner', 'November 2026', zoho + 'KNXI9LEVMNHE4'],
-  ['Zoho Procurement Partner', 'November 2026', zoho + 'CWB607RCANHH1'],
-  ['CCNA: Introduction to Networks', 'May 2023', 'https://www.credly.com/badges/4bb720a8-4dfd-47a0-9e4a-824cda53bf01'],
-];
-const skills = [
-  ['Storefronts', 'Custom Zoho Commerce 3.0 themes and product pages', 'Liquid, JavaScript, HTML, CSS'],
-  ['Automation', 'Workflows and scheduled jobs that move data between systems', 'Deluge, Zoho Creator, Zoho Flow, REST APIs'],
-  ['Business apps', 'The tools a store connects to behind the scenes', 'Books, Inventory, Expense, Procurement, SalesIQ, Zia Agents'],
-];
 // Points around an eye, like the ones the tracker finds
 const ring = (n: number, rx: number, up: number, down: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [300 + Math.cos(a) * rx, 200 - Math.sin(a) * (Math.sin(a) > 0 ? up : down) * Math.abs(Math.sin(a)) ** 0.25]; });
 const rings = [ring(16, 118, 52, 40), ring(16, 158, 86, 70), ring(16, 204, 124, 106)];
@@ -37,7 +28,7 @@ const mesh = rings.slice(1).flatMap((r, k) => r.flatMap((p, i) => [[p, rings[k][
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap top">
       <a class="name" href="#main">Pradeep V</a>
-      <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#notes">Notes</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#certificates">Certificates</a><a href="#notes">Notes</a><a href="#contact">Contact</a></nav>
       <a class="resume" href="/Pradeep-V-Resume.pdf" download>Resume</a>
     </header>
 
@@ -101,41 +92,22 @@ const mesh = rings.slice(1).flatMap((r, k) => r.flatMap((p, i) => [[p, rings[k][
 
       <section class="wrap block">
         <h2>What I do</h2>
-        <div class="rows">
-          {skills.map(([a, b, c]) => <div class="r3"><h3>{a}</h3><p>{b}</p><p class="soft">{c}</p></div>)}
-        </div>
+        <WhatIDo />
       </section>
 
       <section class="wrap block" id="experience">
         <h2>Experience</h2>
-        <div class="rows">
-          <div class="job">
-            <p class="soft">September 2025 to now</p>
-            <div>
-              <h3>Developer, AshPro Technologies</h3>
-              <ul>
-                <li>Build and customise Zoho Commerce storefront themes for client stores.</li>
-                <li>Built the product sync and shared checkout shown above.</li>
-                <li>Fixed product pages that went blank at Zoho's limit of 1,000 Liquid loop passes.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="job"><p class="soft">February to May 2024</p><div><h3>Java intern, Shiash Info Solutions</h3><p>Worked remotely on a project about securing data with encrypted nearest-neighbour search.</p></div></div>
-          <div class="job"><p class="soft">Graduated 2025</p><div><h3>B.Tech in Information Technology</h3><p>Arunai Engineering College, Anna University. First Class, CGPA 8.24.</p></div></div>
-        </div>
+        <Career />
       </section>
 
-      <section class="wrap block two">
-        <div>
-          <h2>Certifications</h2>
-          <ul class="plain">{certs.map(([n, d, l]) => <li><a href={l}>{n}</a><span class="soft">{d}</span></li>)}</ul>
-          <p class="soft tip">Each link opens the official certificate.</p>
-        </div>
-        <div id="notes">
-          <h2>Notes</h2>
-          <ul class="plain">{notes.map((n) => <li><a href={`/notes/${n.id}/`}>{n.data.title}</a></li>)}</ul>
-          <p class="soft tip">Short write-ups of problems I solved at work.</p>
-        </div>
+      <section class="wrap block" id="certificates">
+        <h2>Certified by Zoho</h2>
+        <Certificates />
+      </section>
+
+      <section class="wrap block" id="notes">
+        <h2>Notes from work</h2>
+        <div class="rows">{notes.map((n) => <div class="note"><h3><a href={`/notes/${n.id}/`}>{n.data.title}</a></h3><p class="soft">{n.data.summary}</p></div>)}</div>
       </section>
 
       <section class="contact" id="contact">
@@ -174,7 +146,7 @@ const mesh = rings.slice(1).flatMap((r, k) => r.flatMap((p, i) => [[p, rings[k][
   .btn.quiet { background: none; color: var(--ink); border-color: #aebbb5; } .btn.quiet:hover { background: var(--tint); }
   .block { padding-top: clamp(5rem, 11vw, 9rem); } .block > h2 { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
   .lead { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem clamp(2rem, 6vw, 5rem); padding-bottom: clamp(3rem, 6vw, 5rem); } .lead h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); letter-spacing: -0.03em; line-height: 1.15; } .lead > div > p:first-child { font-size: 1.25rem; } .side { display: grid; align-content: start; gap: 1.25rem; }
-  dl { margin: 2rem 0 0; } dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 0.85rem; border-top: 1px solid var(--line); } dt { color: var(--soft); }
+  .lead dl { margin: 2rem 0 0; } .lead dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 0.85rem; border-top: 1px solid var(--line); } .lead dt { color: var(--soft); }
   .more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(1.25rem, 2.5vw, 2rem); } .pair h3 { margin: 1.5rem 0 0.5rem; } .pair p { max-width: 34rem; } .with { color: var(--soft); margin-top: 0.6rem !important; }
   .visual { display: grid; aspect-ratio: 6/4.4; border-radius: 16px; overflow: hidden; text-decoration: none; color: #17211e; }
@@ -184,14 +156,12 @@ const mesh = rings.slice(1).flatMap((r, k) => r.flatMap((p, i) => [[p, rings[k][
   .from { translate: -8% 0; } .to { --stem: #aebfb8; translate: 8% 0; background: #17211e; color: #fff; } .to span { color: #b5c4be; }
   .link code { font: 500 clamp(0.8rem, 1.25vw, 1rem) 'JetBrains Mono Variable', monospace; color: #34516a; } .link code b { color: #17211e; font-weight: 600; } .link code u { text-decoration: none; color: #a3410f; font-weight: 700; }
   .rows > div { padding-block: 1.75rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem clamp(1.5rem, 4vw, 3rem); } .rows > div:last-child { border-bottom: 1px solid var(--line); }
-  .r3 { grid-template-columns: 3fr 5fr 5fr; } .job { grid-template-columns: 3fr 10fr; } .job li { padding-left: 1.1rem; position: relative; margin-top: 0.4rem; } .job li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--green); } .job div p { margin-top: 0.4rem; } .job li, .job div p { max-width: 42rem; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem clamp(2rem, 6vw, 5rem); } .two h2 { margin-bottom: 1.75rem; }
-  .plain li { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 1rem; border-top: 1px solid var(--line); } .plain span { white-space: nowrap; } .tip { margin-top: 0.75rem; font-size: 1rem; }
+  .note { grid-template-columns: 1fr 1fr; }
   .contact { margin-top: clamp(5rem, 11vw, 9rem); background: #123f33; color: #fff; padding-block: clamp(4rem, 9vw, 7.5rem) 3rem; } .contact h2 { font-size: clamp(2.25rem, 5.4vw, 4.5rem); letter-spacing: -0.045em; line-height: 1.04; max-width: 16ch; } .contact .row { margin-top: 2.5rem; } .contact p { margin-top: clamp(4rem, 8vw, 6.5rem); color: #cfe3da; }
   .btn.light { background: #fff; color: #123f33; border-color: #fff; } .btn.light:hover { background: #d9efe5; } .btn.ghost { background: none; border-color: #6fa592; color: #fff; } .btn.ghost:hover { background: #1c5546; }
   @media (max-width: 56rem) {
-    .lead, .pair, .two, .r3, .job { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr auto; min-height: 4rem; } .top { grid-template-columns: 1fr auto auto; gap: 0.95rem; } .top nav { gap: 0.95rem; font-size: 1.0625rem; } .resume { padding-inline: 0.9rem; font-size: 1.0625rem; } .top nav a:nth-child(2), .top nav a:nth-child(3) { display: none; }
-    .rows > div { gap: 0.35rem; } dl div { grid-template-columns: 6.5rem 1fr; } .intro p { font-size: 1.15rem; }
+    .lead, .pair, .note { grid-template-columns: 1fr; } .top { grid-template-columns: 1fr auto; min-height: 4rem; } .top { grid-template-columns: 1fr auto auto; gap: 0.95rem; } .top nav { gap: 0.95rem; font-size: 1.0625rem; } .resume { padding-inline: 0.9rem; font-size: 1.0625rem; } .top nav a:not(:first-child, :last-child) { display: none; }
+    .rows > div { gap: 0.35rem; } .lead dl div { grid-template-columns: 6.5rem 1fr; } .intro p { font-size: 1.15rem; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>

@@ -1,0 +1,117 @@
+---
+import Lamp from './Lamp.astro';
+const code: [string, string, string][] = [
+  ['pic', "{{ product.image }}", 'photo'],
+  ['title', '{{ product.title }}', 'name'],
+  ['price', '{{ product.price | money }}', 'price'],
+  ['opts', '{% for colour in colours %}', 'colours'],
+  ['buy', "{% render 'buy-now' %}", 'button'],
+];
+const steps = [
+  ['Product saved', 'A team member edits the main store'],
+  ['Find the match', 'Look up the same SKU in each store'],
+  ['Create or update', 'Never a duplicate, even after an error'],
+  ['Stores updated', 'Price, photos, variants and details'],
+];
+// name, what it is for, icon path (24 x 24), certified
+const apps: [string, string, string, boolean][] = [
+  ['Commerce', 'Online stores', 'M4 9h16l-1 11H5zM8 9V7a4 4 0 0 1 8 0v2', true],
+  ['Expense', 'Claims and approvals', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', true],
+  ['Procurement', 'Buying and vendors', 'M4 5h2l2 10h10l2-7H7M9 19.5h.01M17 19.5h.01', true],
+  ['Creator', 'Custom apps', 'M4 4h7v7H4zM13 13h7v7h-7zM16.5 4v7M13 7.5h7M4 16.5h7', false],
+  ['Flow', 'Connecting apps', 'M6 6h.01M18 18h.01M6 8v4a4 4 0 0 0 4 4h6M13 13l3 3-3 3', false],
+  ['Books', 'Accounts and invoices', 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12', false],
+  ['Inventory', 'Stock and orders', 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', false],
+  ['SalesIQ', 'Live chat', 'M4 5h16v11H11l-4 4v-4H4zM8 10.5h8', false],
+  ['Zia Agents', 'AI assistants', 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4', false],
+];
+---
+<div class="do">
+  <article class="shop">
+    <div class="txt"><h3>Storefronts</h3><p>I turn a design into a working Zoho Commerce theme. Point at a line of code to see what it makes.</p></div>
+    <div class="stage" id="link-demo">
+      <div class="code">{code.map(([k, c, n], i) => <button type="button" data-k={k} class:list={{ on: i === 0 }} aria-label={`Show the ${n}`}><code>{c}</code></button>)}</div>
+      <div class="card">
+        <div data-k="pic" class="p on"><Lamp /></div>
+        <div data-k="title"><b>Arc desk lamp</b></div>
+        <div data-k="price">₹2,400</div>
+        <div data-k="opts" class="dots"><i style="background:#1f6b52"></i><i style="background:#e2703a"></i><i style="background:#3b63c4"></i></div>
+        <div data-k="buy" class="b">Buy now</div>
+      </div>
+    </div>
+    <p class="with">Liquid, JavaScript, HTML, CSS</p>
+  </article>
+
+  <article class="auto">
+    <div class="txt"><h3>Automation</h3><p>I write the jobs that run by themselves, so nobody copies data by hand.</p></div>
+    <ol id="job">{steps.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ol>
+    <div class="foot"><button type="button" id="run">Run the job</button><p class="with">Deluge, REST APIs</p></div>
+  </article>
+
+  <article class="apps">
+    <div class="txt"><h3>Zoho apps</h3><p>A store is only one part of a business. These are the apps I work with, and I'm certified in three.</p></div>
+    <ul>
+      {apps.map(([n, t, d, c]) => (
+        <li class:list={{ cert: c }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+          <div><b>{n}</b><span>{t}</span></div>
+          {c && <em>Certified</em>}
+        </li>
+      ))}
+    </ul>
+  </article>
+</div>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Code line and the part it prints light up together. It cycles slowly until someone takes over.
+  const demo = document.getElementById('link-demo')!;
+  const lines = [...demo.querySelectorAll<HTMLButtonElement>('button')];
+  const light = (k: string) => demo.querySelectorAll<HTMLElement>('[data-k]').forEach((e) => e.classList.toggle('on', e.dataset.k === k));
+  let n = 0, touched = false;
+  for (const ev of ['pointerover', 'focusin', 'click'] as const) demo.addEventListener(ev, (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (t) { touched = true; light(t.dataset.k!); } });
+  if (!still) setInterval(() => { if (!touched && !document.hidden) light(lines[++n % lines.length].dataset.k!); }, 1900);
+
+  // The job runs one step at a time
+  const job = document.getElementById('job')!, run = document.getElementById('run') as HTMLButtonElement;
+  const items = [...job.children]; const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+  async function play() {
+    run.disabled = true; run.textContent = 'Running'; items.forEach((i) => i.classList.remove('done', 'now'));
+    for (const i of items) { i.classList.add('now'); await wait(620); i.classList.remove('now'); i.classList.add('done'); }
+    run.disabled = false; run.textContent = 'Run it again';
+  }
+  run.addEventListener('click', play);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.6 }).observe(job);
+</script>
+
+<style>
+  .do { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1rem, 2vw, 1.5rem); }
+  article { border-radius: 18px; padding: clamp(1.25rem, 2.8vw, 2.25rem); display: flex; flex-direction: column; }
+  h3 { font-size: clamp(1.6rem, 2.4vw, 2rem); letter-spacing: -0.03em; } .txt p { margin-top: 0.6rem; max-width: 34rem; } .with { font-size: 1rem; }
+  .shop { background: #dfeae5; color: #17211e; } .shop .with { color: #4a5a54; }
+  .stage { --lamp: #e2703a; display: grid; grid-template-columns: 1fr minmax(10rem, 13rem); gap: 1.25rem; align-items: center; margin: 2rem 0; flex: 1; }
+  .code { background: #17211e; border-radius: 12px; padding: 0.9rem; display: grid; gap: 0.15rem; }
+  .code button { font: inherit; text-align: left; background: none; border: 0; border-radius: 7px; color: #a9bbb4; padding: 0.6rem 0.75rem; min-height: 2.75rem; cursor: pointer; }
+  .code code { font: 500 clamp(0.8125rem, 1.15vw, 0.9375rem) 'JetBrains Mono Variable', monospace; } .code .on { background: #2b4a40; color: #fff; }
+  .card { background: #fff; border-radius: 12px; padding: 0.75rem; display: grid; gap: 0.3rem; } .card > div { border-radius: 7px; padding: 0.3rem 0.5rem; outline: 2px solid transparent; transition: outline-color 0.15s; }
+  .card .on { outline-color: #e2703a; } .card .p { background: #f1f4f2; padding: 0.75rem; } .card .p :global(svg) { display: block; max-width: 8rem; margin: auto; }
+  .dots { display: flex; gap: 0.5rem; } .dots i { width: 1.1rem; height: 1.1rem; border-radius: 50%; } .card .b { background: #17211e; color: #fff; text-align: center; padding: 0.5rem; font-weight: 500; }
+  .auto { background: #17211e; color: #fff; } .auto .txt p, .auto .with { color: #b9c9c2; }
+  ol { list-style: none; margin: 2rem 0; padding: 0; flex: 1; display: grid; align-content: center; }
+  li b { font-weight: 500; }
+  ol li { position: relative; padding: 0 0 1.6rem 2.5rem; } ol li:last-child { padding-bottom: 0; } ol span { display: block; color: #a9bbb4; font-size: 1rem; }
+  ol li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid #5b6f67; background: #17211e; transition: background 0.2s, border-color 0.2s; z-index: 1; }
+  ol li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.675rem - 1px); top: 1.5rem; bottom: -0.2rem; width: 2px; background: linear-gradient(#7fd8b4, #7fd8b4) top / 100% 0 no-repeat #3b4b45; transition: background-size 0.3s; }
+  ol .now::before { border-color: #7fd8b4; box-shadow: 0 0 0 5px rgb(127 216 180 / 0.2); } ol .done::before { background: #7fd8b4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2317211e' stroke-width='2.5'/%3E%3C/svg%3E"); border-color: #7fd8b4; } ol .done::after { background-size: 100% 100%; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  #run { min-height: 2.9rem; padding: 0 1.3rem; border-radius: 99px; border: 1px solid #7fd8b4; background: none; color: #fff; font: inherit; font-weight: 500; cursor: pointer; } #run:hover:enabled { background: #7fd8b4; color: #17211e; } #run:disabled { opacity: 0.6; }
+  .apps { grid-column: 1 / -1; border: 1px solid var(--line); display: grid; grid-template-columns: 4fr 9fr; gap: 2rem clamp(2rem, 5vw, 4rem); }
+  .apps .txt p { color: var(--soft); }
+  .apps ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem 1rem; }
+  .apps li { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.9rem; align-items: center; padding-block: 0.8rem; position: relative; }
+  .apps svg { width: 2.75rem; height: 2.75rem; padding: 0.65rem; border-radius: 10px; background: #eef2f0; fill: none; stroke: #17211e; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .apps b { display: block; line-height: 1.3; } .apps span { color: var(--soft); font-size: 1rem; }
+  .apps .cert svg { background: #17604a; stroke: #fff; } .apps em { grid-column: 2; font-style: normal; font-size: 0.9375rem; color: #17604a; font-weight: 600; margin-top: -0.75rem; }
+  @media (max-width: 62rem) { .do, .apps { grid-template-columns: 1fr; } }
+  @media (max-width: 40rem) { .stage { grid-template-columns: 1fr; } .card { max-width: 14rem; width: 100%; justify-self: center; } .apps ul { grid-template-columns: 1fr; } .code button { padding-inline: 0.5rem; } }
+</style>

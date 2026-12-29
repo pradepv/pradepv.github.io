@@ -1,0 +1,41 @@
+---
+const base = 'https://zoho-finance-training.trainercentralsite.in/credential-validation?credentialId=';
+const certs = [
+  { name: 'Commerce', date: 'December 2026', until: 'December 2028', id: 'CJUJT1YNKVG7P', about: 'Store setup, products, tax, shipping, payments, B2B pricing and discounts', c: 'green', n: 12, k: 5 },
+  { name: 'Expense', date: 'November 2026', until: 'November 2028', id: 'KNXI9LEVMNHE4', about: 'Receipts, reports, approval steps, travel, cards and reimbursements', c: 'plum', n: 9, k: 4 },
+  { name: 'Procurement', date: 'November 2026', until: 'November 2028', id: 'CWB607RCANHH1', about: 'Purchase requests, vendor quotes, orders, bill matching and budgets', c: 'navy', n: 16, k: 7 },
+];
+// Fine engraved line work, like the pattern printed on real certificates. Each one is different.
+const rosette = (n: number, k: number) => Array.from({ length: 11 }, (_, j) => {
+  let d = '';
+  for (let i = 0; i <= 240; i++) { const t = (i / 240) * Math.PI * 2, r = 118 - j * 4 + (30 - j) * Math.sin(n * t + j * 0.32) + 11 * Math.cos(k * t); d += `${i ? 'L' : 'M'}${(170 + r * Math.cos(t)).toFixed(1)} ${(170 + r * Math.sin(t)).toFixed(1)}`; }
+  return d + 'Z';
+});
+---
+<ul class="certs">
+  {certs.map((c) => (
+    <li class={c.c}>
+      <svg viewBox="0 0 340 340" aria-hidden="true">{rosette(c.n, c.k).map((d) => <path d={d} />)}</svg>
+      <h3>Zoho {c.name}<br />Partner</h3>
+      <p>{c.about}</p>
+      <dl><div><dt>Issued</dt><dd>{c.date}</dd></div><div><dt>Valid until</dt><dd>{c.until}</dd></div><div><dt>Credential</dt><dd>{c.id}</dd></div></dl>
+      <a href={base + c.id} aria-label={`Verify the ${c.name} certificate on Zoho's site`}>Verify on Zoho's site</a>
+    </li>
+  ))}
+</ul>
+<p class="also">Also: <a href="https://www.credly.com/badges/4bb720a8-4dfd-47a0-9e4a-824cda53bf01">CCNA: Introduction to Networks</a>, Cisco, May 2023</p>
+
+<style>
+  .certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+  li { position: relative; overflow: hidden; border-radius: 18px; color: #fff; padding: clamp(1.4rem, 2.4vw, 2rem); display: flex; flex-direction: column; }
+  .green { background: #123f33; --l: #8fd3b8; } .plum { background: #37295f; --l: #c0aef2; } .navy { background: #1c3557; --l: #9cc4ee; }
+  svg { position: absolute; width: 19rem; top: -4.75rem; right: -4.5rem; fill: none; stroke: var(--l); stroke-width: 0.9; opacity: 0.75; transition: rotate 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); } li:hover svg { rotate: 24deg; }
+  h3 { position: relative; margin-top: 11.5rem; font-size: clamp(1.5rem, 2.3vw, 1.9rem); letter-spacing: -0.03em; line-height: 1.12; } p { position: relative; }
+  li p { margin: 0.8rem 0 1.5rem; color: rgb(255 255 255 / 0.82); flex: 1; }
+  dl { margin: 0 0 1.5rem; } dl div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.5rem; padding-block: 0.6rem; border-top: 1px solid rgb(255 255 255 / 0.2); font-size: 1rem; } dt { color: rgb(255 255 255 / 0.75); } dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  li a { display: grid; place-items: center; min-height: 3rem; padding: 0.4rem 1rem; border-radius: 99px; border: 1px solid var(--l); color: #fff; text-decoration: none; font-weight: 500; text-align: center; } li a:hover { background: #fff; color: #17211e; border-color: #fff; }
+  .also { margin-top: 1.5rem; color: var(--soft); } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 62rem) { .certs { grid-template-columns: 1fr; } h3 { margin-top: 0; max-width: 60%; } li p { max-width: 62%; } }
+  @media (max-width: 40rem) { h3 { margin-top: 7.5rem; max-width: none; } li p { max-width: none; } }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
+</style>

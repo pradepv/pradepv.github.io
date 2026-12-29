@@ -1,0 +1,59 @@
+---
+// A timeline drawn to scale: every bar starts and ends at its real month.
+const from = 2021.5, to = 2027;
+const at = (y: number, m: number) => (((y + (m - 1) / 12 - from) / (to - from)) * 100).toFixed(2) + '%';
+const len = (a: [number, number], b: [number, number]) => (((b[0] - a[0] + (b[1] - a[1]) / 12) / (to - from)) * 100).toFixed(2) + '%';
+const bars = [
+  { c: 'study', name: 'B.Tech, Information Technology', s: [2021, 8], e: [2025, 8] },
+  { c: 'intern', name: 'Java intern', s: [2024, 2], e: [2024, 6] },
+  { c: 'now', name: 'AshPro Technologies', s: [2025, 9], e: [2027, 1] },
+] as { c: string; name: string; s: [number, number]; e: [number, number] }[];
+const fixes = [
+  ['Every product was typed into each store by hand', 'Edit once, and every ticked store updates'],
+  ['Each brand store would have needed its own checkout', 'All of them share one checkout'],
+  ['Product bundles never reached the other stores', 'A scheduled job checks them every 15 minutes'],
+  ['Big product pages went blank at a Zoho limit', 'The heavy work moved to JavaScript, and pages load'],
+];
+---
+<div class="career">
+  <div class="chart" role="img" aria-label="Timeline: B.Tech from 2021 to 2025, Java internship from February to May 2024, AshPro Technologies from September 2025 to now.">
+    {[2022, 2023, 2024, 2025, 2026].map((y) => <span class="year" style={`left:${at(y, 1)}`}>{y}</span>)}
+    {bars.map((b) => <div class={`bar ${b.c}`} style={`left:${at(...b.s)};width:${len(b.s, b.e)}`}><span>{b.name}</span></div>)}
+  </div>
+
+  <article class="job">
+    <header>
+      <div><h3>Developer</h3><p>AshPro Technologies, a Zoho Authorised Partner</p></div>
+      <p class="when">September 2025 to now</p>
+    </header>
+    <p class="big">I build and customise Zoho Commerce storefronts for client stores, and fix the problems that slow their teams down.</p>
+    <table>
+      <thead><tr><th scope="col">The problem</th><th scope="col">After my work</th></tr></thead>
+      <tbody>{fixes.map(([a, b]) => <tr><td>{a}</td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8.5" /></svg>{b}</td></tr>)}</tbody>
+    </table>
+  </article>
+
+  <div class="earlier">
+    <article><p class="when">February to May 2024</p><h3>Java intern</h3><p>Shiash Info Solutions, remote</p><p>Worked on a project about keeping data secure while searching it, using encrypted nearest-neighbour search.</p></article>
+    <article><p class="when">Graduated 2025</p><h3>B.Tech in Information Technology</h3><p>Arunai Engineering College, Anna University</p><p class="grade"><b>8.24</b> CGPA, First Class</p></article>
+  </div>
+</div>
+
+<style>
+  .chart { position: relative; height: 13rem; margin-bottom: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+  .year { position: absolute; top: 0; bottom: 0; padding-left: 0.5rem; border-left: 1px solid var(--line); color: var(--soft); font-size: 1rem; line-height: 1; }
+  .bar { position: absolute; height: 2.75rem; border-radius: 8px; display: flex; align-items: center; } .bar span { white-space: nowrap; padding-inline: 1rem; font-weight: 500; }
+  .study { top: 2.4rem; background: #ddd6f5; color: #2c2350; } .intern { top: 5.75rem; background: #e2703a; min-width: 0.9rem; } .intern span { position: absolute; left: 100%; } .now { top: 9.1rem; background: #123f33; color: #fff; border-radius: 8px 0 0 8px; }
+  .job { background: #eef2f0; color: #17211e; border-radius: 18px; padding: clamp(1.25rem, 4vw, 3.25rem); }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; } header h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); letter-spacing: -0.03em; } .when { color: #596762; }
+  .big { font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.35; letter-spacing: -0.015em; max-width: 44rem; margin: clamp(1.5rem, 3vw, 2.25rem) 0; }
+  table { width: 100%; border-collapse: collapse; } th { text-align: left; font-weight: 500; color: #596762; padding-bottom: 0.75rem; width: 50%; } td { padding: 1.1rem 1.5rem 1.1rem 0; border-top: 1px solid #cdd8d3; vertical-align: top; } td:first-child { color: #596762; } td:last-child { font-weight: 500; position: relative; padding-left: 2.1rem; } th:last-child { padding-left: 2.1rem; }
+  td svg { position: absolute; left: 0; top: 1.25rem; width: 1.35rem; fill: none; stroke: #17604a; stroke-width: 2.4; }
+  .earlier { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2vw, 1.5rem); margin-top: clamp(1rem, 2vw, 1.5rem); } .earlier article { border: 1px solid var(--line); border-radius: 18px; padding: clamp(1.25rem, 2.8vw, 2.25rem); display: grid; align-content: start; gap: 0.35rem; } .earlier .when { margin-bottom: 0.75rem; } .earlier p:last-child { margin-top: 0.75rem; color: var(--soft); }
+  .grade b { font-size: 2.25rem; font-weight: 500; letter-spacing: -0.04em; color: var(--ink); margin-right: 0.3rem; }
+  @media (max-width: 46rem) {
+    .earlier { grid-template-columns: 1fr; } .year { font-size: 0.9375rem; padding-left: 0.3rem; } .bar span { padding-inline: 0.6rem; font-size: 1rem; }
+    .now span { position: absolute; right: 100%; color: var(--ink); }
+    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } tr { display: block; border-top: 1px solid #cdd8d3; padding-block: 1rem; } td, td:last-child { display: block; border: 0; padding-block: 0.15rem; } td:last-child { margin-top: 0.35rem; } td svg { top: 0.35rem; }
+  }
+</style>
