@@ -19,6 +19,7 @@ npm run dev      # opens at http://localhost:4321
 | A project | a file in `src/content/projects/` |
 | A note | a file in `src/content/notes/` |
 | Job history, certifications | `src/pages/about.astro` |
+| Resume | replace `public/Pradeep-V-Resume.pdf`, keeping the same name |
 | Homepage text | `src/pages/index.astro` |
 | Colours and fonts | `src/styles/global.css` |
 | The Buy Now demo | `src/components/BuyNowDemo.astro` |
