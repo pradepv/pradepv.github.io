@@ -9,12 +9,11 @@ export const pointer = { x: 0, y: 0, seen: false }; // -1 to 1. Eye control also
 export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  // Quality steps, best first: how sharp to draw, and how smooth the edges are.
-  // Slow computers move down this list by themselves (see the end of frame()).
-  const QUALITY = [[1.5, 4], [1.25, 2], [1, 2], [1, 0], [0.8, 0], [0.65, 0]];
-  let level = 1;
-  const setRatio = () => renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[level][0]));
-  setRatio();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+  // Quality steps, best first: how sharp to draw the phone, and how smooth its edges are.
+  // The page moves up and down this list by itself, depending on how fast the computer is.
+  const QUALITY = [[1.5, 4], [1.25, 4], [1.25, 2], [1, 2], [1, 0], [0.85, 0]];
+  let level = 3, tooHigh = -1;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   const photo = new THREE.Scene(), film = new THREE.Scene();
   photo.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
@@ -93,18 +92,25 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   // ---------- mixing the two pictures ----------
   const target = () => new THREE.WebGLRenderTarget(4, 4, { samples: QUALITY[level][1], type: THREE.HalfFloatType });
   const rtPhoto = target(), rtFilm = target();
-  const u = { a: { value: rtPhoto.texture }, b: { value: rtFilm.texture }, res: { value: new THREE.Vector2() }, top: { value: 1e4 }, bottom: { value: 1e5 }, lens: { value: new THREE.Vector3() }, bg: { value: new THREE.Color() }, px: { value: 1 }, t: { value: 0 }, focus: { value: new THREE.Vector2(0.7, 0.5) } };
+  const u = { a: { value: rtPhoto.texture }, b: { value: rtFilm.texture }, res: { value: new THREE.Vector2() }, top: { value: 1e4 }, bottom: { value: 1e5 }, lens: { value: new THREE.Vector3() }, bg: { value: new THREE.Color() }, soft: { value: 0 }, texel: { value: new THREE.Vector2() }, focus: { value: new THREE.Vector2(0.7, 0.5) } };
   const mixScene = new THREE.Scene(), mixCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   mixScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 q; void main(){ q=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: `uniform sampler2D a,b; uniform vec2 res,focus; uniform vec3 lens,bg; uniform float top,bottom,px,t; varying vec2 q;
+    fragmentShader: `uniform sampler2D a,b; uniform vec2 res,focus; uniform vec3 lens,bg; uniform vec2 texel; uniform float top,bottom,soft; varying vec2 q;
+      float lum(vec4 c){ return dot(c.rgb,vec3(.3,.6,.1))+c.a; }
+      vec4 pick(sampler2D m){                            // softens jagged edges on slower computers
+        vec4 c=texture2D(m,q); if(soft<.5) return c;
+        vec4 n=texture2D(m,q+vec2(0.,texel.y)), s=texture2D(m,q-vec2(0.,texel.y)), e=texture2D(m,q+vec2(texel.x,0.)), w=texture2D(m,q-vec2(texel.x,0.));
+        float hi=max(max(lum(n),lum(s)),max(lum(e),lum(w))), lo=min(min(lum(n),lum(s)),min(lum(e),lum(w)));
+        return mix(c,(c+n+s+e+w)*.2,smoothstep(.12,.6,hi-lo)*.75);
+      }
       float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       void main(){
         vec2 s=vec2(q.x,1.-q.y)*res;                    // position on the page, in pixels
         float d=distance(s,lens.xy), inLens=1.-smoothstep(lens.z-1.5,lens.z,d);
         float inFilm=max(step(top,s.y)*step(s.y,bottom),inLens);
-        vec4 A=texture2D(a,q), B=texture2D(b,q);
+        vec4 A=top>0.||bottom<res.y?pick(a):vec4(0.), B=pick(b);
         vec3 real=mix(bg,A.rgb,A.a);
         vec2 e=(q-focus)*vec2(res.x/res.y,1.);
         vec3 dark=mix(vec3(.011,.052,.105),vec3(.0025,.009,.021),smoothstep(0.,.95,length(e)))+(rnd(floor(s*.75))-.5)*.0035;
@@ -122,13 +128,13 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   let vw = 1, vh = 1, wide = true;
   function resize() {
     vw = canvas.clientWidth; vh = canvas.clientHeight; wide = vw > 860;
-    renderer.setSize(vw, vh, false); const r = renderer.getPixelRatio();
+    renderer.setSize(vw, vh, false); const r = QUALITY[level][0]; u.soft.value = QUALITY[level][1] ? 0 : 1; u.texel.value.set(1 / (vw * r), 1 / (vh * r));
     rtPhoto.setSize(vw * r, vh * r); rtFilm.setSize(vw * r, vh * r);
     camera.aspect = vw / vh; camera.updateProjectionMatrix(); u.res.value.set(vw, vh);
   }
-  function lower() {
-    if (level === QUALITY.length - 1) return;
-    level++; setRatio();
+  function setLevel(n: number) {
+    if (n < 0 || n >= QUALITY.length || n === level) return;
+    level = n;
     for (const t of [rtPhoto, rtFilm]) { t.dispose(); t.samples = QUALITY[level][1]; }
     resize();
   }
@@ -154,12 +160,21 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     }
     return 0;
   }
-  let slow = 0, count = 0, sum = 0;
+  let slow = 0, fast = 0, count = 0, sum = 0, born = 0;
+  function tune(took: number, now: number) {
+    born ||= now;
+    if (now - born < 1800 || took > 300) return; // loading always stutters, so ignore the start
+    sum += took;
+    if (++count < 30) return;
+    const avg = sum / count; count = sum = 0;
+    slow = avg > 24 ? slow + 1 : 0; fast = avg < 17.6 ? fast + 1 : 0;
+    if (slow >= 2) { slow = 0; tooHigh = level; setLevel(level + 1); }
+    else if (fast >= 5 && level - 1 > tooHigh) { fast = 0; setLevel(level - 1); }
+  }
   function frame(now: number) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
-    const took = now - last;
-    if (took < 400) { sum += took; if (++count === 24) { slow = sum / count > 21 ? slow + 1 : 0; count = sum = 0; if (slow > 0) lower(); } }
+    tune(now - last, now);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; time += dt;
     const k = still ? 1 : 1 - Math.exp(-dt * 7);
     at += (step() - at) * k;
@@ -226,11 +241,12 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     renderer.setClearColor('#000', 0);
     if (seePhoto) { renderer.setRenderTarget(rtPhoto); renderer.render(photo, camera); }
     // only draw the part of the X-ray that is showing: inside the lens, or below the scan line
-    const ratio = renderer.getPixelRatio(), inLens = u.top.value > vh || u.bottom.value < 0;
+    const ratio = QUALITY[level][0], inLens = u.top.value > vh || u.bottom.value < 0;
     rtFilm.scissorTest = inLens;
     if (inLens) rtFilm.scissor.set(Math.max(0, lx - lensR) * ratio, Math.max(0, vh - ly - lensR) * ratio, lensR * 2 * ratio, lensR * 2 * ratio);
     renderer.setRenderTarget(rtFilm); renderer.render(film, camera);
     renderer.setRenderTarget(null); renderer.render(mixScene, mixCam);
   }
   requestAnimationFrame(frame);
+  return { quality: () => QUALITY[level].join('x') };
 }

@@ -71,12 +71,11 @@ const layers = [
     <div class="eye-cursor" aria-hidden="true"><i></i></div>
 
     <script>
-      import { setupEye, loadReader } from '../scripts/eye';
+      import { setupEye } from '../scripts/eye';
       const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
       const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
       setupEye({ panel: q('.eye-panel'), status: q('.eye-panel p'), video: q<HTMLVideoElement>('.eye-panel video'), cursor: q('.eye-cursor'), startButtons: [...document.querySelectorAll<HTMLButtonElement>('[data-eye]')], stop: q<HTMLButtonElement>('.stop'), again: q<HTMLButtonElement>('.again') });
-      (window as any).__testReader = loadReader;
 
       const links = [...document.querySelectorAll<HTMLAnchorElement>('.index a')];
       const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const i = steps.indexOf(e.target as HTMLElement); document.body.dataset.at = String(i); links.forEach((l, k) => l.toggleAttribute('aria-current', k + 1 === i)); } }, { rootMargin: '-50% 0px -50% 0px' });
@@ -87,7 +86,7 @@ const layers = [
           // The layers are printed with these fonts, so load them first.
           await Promise.all(['800 40px "Mona Sans Variable"', '500 40px "JetBrains Mono Variable"'].map((f) => document.fonts.load(f)));
           const { startXray } = await import('../scripts/xray');
-          startXray(q<HTMLCanvasElement>('#stage'), steps);
+          (window as any).__xray = startXray(q<HTMLCanvasElement>('#stage'), steps);
           document.body.classList.add('ready');
         } catch (e) { console.warn('3D is not available here, so the page shows text only.', e); document.body.classList.add('flat'); }
       })();
