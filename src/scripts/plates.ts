@@ -25,7 +25,7 @@ function sheet(draw: (c: Ctx) => void) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'middle';
   draw(c);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 function rr(c: Ctx, [x, y, w, h]: Rect, r: number) { c.beginPath(); c.roundRect(x, y, w, h, r); }

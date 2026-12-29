@@ -9,7 +9,12 @@ export const pointer = { x: 0, y: 0, seen: false }; // -1 to 1. Eye control also
 export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  // Quality steps, best first: how sharp to draw, and how smooth the edges are.
+  // Slow computers move down this list by themselves (see the end of frame()).
+  const QUALITY = [[1.5, 4], [1.25, 2], [1, 2], [1, 0], [0.8, 0], [0.65, 0]];
+  let level = 1;
+  const setRatio = () => renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY[level][0]));
+  setRatio();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   const photo = new THREE.Scene(), film = new THREE.Scene();
   photo.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
@@ -86,7 +91,7 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
   const glintMesh = iris.children[iris.children.length - 1];
 
   // ---------- mixing the two pictures ----------
-  const target = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
+  const target = () => new THREE.WebGLRenderTarget(4, 4, { samples: QUALITY[level][1], type: THREE.HalfFloatType });
   const rtPhoto = target(), rtFilm = target();
   const u = { a: { value: rtPhoto.texture }, b: { value: rtFilm.texture }, res: { value: new THREE.Vector2() }, top: { value: 1e4 }, bottom: { value: 1e5 }, lens: { value: new THREE.Vector3() }, bg: { value: new THREE.Color() }, px: { value: 1 }, t: { value: 0 }, focus: { value: new THREE.Vector2(0.7, 0.5) } };
   const mixScene = new THREE.Scene(), mixCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -121,6 +126,12 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     rtPhoto.setSize(vw * r, vh * r); rtFilm.setSize(vw * r, vh * r);
     camera.aspect = vw / vh; camera.updateProjectionMatrix(); u.res.value.set(vw, vh);
   }
+  function lower() {
+    if (level === QUALITY.length - 1) return;
+    level++; setRatio();
+    for (const t of [rtPhoto, rtFilm]) { t.dispose(); t.samples = QUALITY[level][1]; }
+    resize();
+  }
   new ResizeObserver(resize).observe(canvas); resize();
   const readBg = () => u.bg.value.set(getComputedStyle(document.documentElement).getPropertyValue('--photo').trim() || '#e4ecf1');
   readBg(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readBg);
@@ -143,9 +154,12 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     }
     return 0;
   }
+  let slow = 0, count = 0, sum = 0;
   function frame(now: number) {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden) { last = now; return; }
+    const took = now - last;
+    if (took < 400) { sum += took; if (++count === 24) { slow = sum / count > 21 ? slow + 1 : 0; count = sum = 0; if (slow > 0) lower(); } }
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; time += dt;
     const k = still ? 1 : 1 - Math.exp(-dt * 7);
     at += (step() - at) * k;
@@ -164,9 +178,9 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     layers.forEach((l, i) => {
       const off = i + 1 - cur, on = Math.max(0, 1 - Math.abs(off) * 1.25);
       l.g.position.z = lerp(-0.035 * i, -gap * i + (off < 0 ? -off * gap * 0.8 : 0), open);
-      const dim = off < 0 ? 0.045 / (1 - Math.min(0, off + 1) * 4) : 0.15;
+      const dim = off < 0 ? 0.045 * Math.max(0, 1 + Math.min(0, off + 1) * 1.1) : 0.15;
       const goal = lerp(i === 0 ? 0.85 : 0.2, lerp(dim, 1, ease(on)), open) * (1 - lift * 0.93);
-      l.light = goal; l.print.opacity = goal; l.edge.opacity = goal * 0.8; l.glass.opacity = (off < -1 ? 0.03 / (1 - (off + 1) * 3) : 0.03) + goal * 0.1 * (1 - lift);
+      l.g.visible = goal > 0.012; l.light = goal; l.print.opacity = goal; l.edge.opacity = goal * 0.8; l.glass.opacity = (off < -1 ? 0.03 * Math.max(0, 1 + (off + 1) * 1.1) : 0.03) + goal * 0.1 * (1 - lift);
     });
     back.position.z = lerp(0, -gap * 5, open); shellMat.uniforms.o.value = lerp(1, 0.35, open);
 
@@ -211,6 +225,10 @@ export function startXray(canvas: HTMLCanvasElement, sections: HTMLElement[]) {
     const seePhoto = u.top.value > 0 || u.bottom.value < vh;
     renderer.setClearColor('#000', 0);
     if (seePhoto) { renderer.setRenderTarget(rtPhoto); renderer.render(photo, camera); }
+    // only draw the part of the X-ray that is showing: inside the lens, or below the scan line
+    const ratio = renderer.getPixelRatio(), inLens = u.top.value > vh || u.bottom.value < 0;
+    rtFilm.scissorTest = inLens;
+    if (inLens) rtFilm.scissor.set(Math.max(0, lx - lensR) * ratio, Math.max(0, vh - ly - lensR) * ratio, lensR * 2 * ratio, lensR * 2 * ratio);
     renderer.setRenderTarget(rtFilm); renderer.render(film, camera);
     renderer.setRenderTarget(null); renderer.render(mixScene, mixCam);
   }
