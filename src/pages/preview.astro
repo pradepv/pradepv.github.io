@@ -1,0 +1,151 @@
+---
+// Preview of the new homepage. Not linked from anywhere and hidden from search engines.
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource-variable/jetbrains-mono';
+
+const layers = [
+  { id: 'design', name: 'Design', title: 'The part shoppers see', text: 'I design store pages for Zoho Commerce, starting from the phone screen. Clear photo, clear price, one obvious button.', link: ['/projects/', 'See my projects'] },
+  { id: 'liquid', name: 'Liquid', title: 'The template behind every page', text: 'Liquid prints the right product, price and photos. It also has limits: Zoho stops a section after 1,000 loop passes. I found that one the hard way.', link: ['/notes/liquid-loop-limit/', 'How I fixed a blank section'] },
+  { id: 'script', name: 'JavaScript', title: 'The part that reacts', text: 'Pick a colour, change the quantity, press Buy now. My script carries all of it to a different store and opens one checkout.', link: ['/projects/multi-store-buy-now/', 'Try the Buy Now demo'] },
+  { id: 'deluge', name: 'Deluge', title: 'The work nobody sees', text: 'Save a product once and it appears in every store. My Deluge code matches products by SKU, so nothing is created twice.', link: ['/projects/multi-store-buy-now/', 'See how the sync works'] },
+  { id: 'apps', name: 'Zoho apps', title: 'What it all plugs into', text: 'A store is never alone. I also work with Creator, Flow, Books, Inventory, SalesIQ and Zia Agents, and I am a certified partner in Commerce, Expense and Procurement.', link: ['/about/', 'My experience and certificates'] },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Preview | Pradeep V</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <header>
+      <a class="name" href="/preview/">Pradeep V</a>
+      <nav aria-label="Main"><a href="/projects/">Projects</a><a href="/notes/">Notes</a><a href="/about/">About</a></nav>
+    </header>
+    <main>
+      <section class="photo hero" data-step>
+        <div class="words">
+          <h1>See what's inside the stores I build</h1>
+          <p>I'm Pradeep, a Zoho Commerce developer. Point at the phone to X-ray it, then scroll to take it apart.</p>
+          <div class="row"><a class="btn" href="#design">Take it apart</a><button class="btn line" type="button" data-eye>Use your eyes instead</button></div>
+        </div>
+      </section>
+      {layers.map((l) => (
+        <section class="film" id={l.id} data-step>
+          <div class="words">
+            <h2><span class="tag">{l.name}</span>{l.title}</h2>
+            <p>{l.text}</p>
+            <a class="btn line" href={l.link[0]}>{l.link[1]}</a>
+          </div>
+        </section>
+      ))}
+      <section class="film" id="eye" data-step>
+        <div class="words">
+          <h2><span class="tag">Camera</span>It can look back at you</h2>
+          <p>I built a mouse you control with your eyes, in Python. This is the same idea, running in your browser. Look to move, close your eyes for a moment to click.</p>
+          <div class="row"><button class="btn" type="button" data-eye>Control this page with my eyes</button><a class="btn line" href="/projects/eye-controlled-mouse/">How it works</a></div>
+          <p class="small">Your video stays on your device. It is never uploaded or saved.</p>
+        </div>
+      </section>
+      <section class="photo last" id="contact" data-step>
+        <div class="words">
+          <h2>All back together</h2>
+          <p>Want to see more, or talk about a store? Take my resume or send me a message.</p>
+          <div class="row"><a class="btn" href="/Pradeep-V-Resume.pdf" download>Download resume</a><a class="btn line" href="https://www.linkedin.com/in/pradep/">Message on LinkedIn</a></div>
+          <p class="small">All my code is on <a href="https://github.com/pradepv">GitHub</a>.</p>
+        </div>
+      </section>
+    </main>
+    <nav class="index" aria-label="Layers">
+      {[...layers.map((l) => [l.id, l.name]), ['eye', 'Camera']].map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
+    </nav>
+    <div class="eye-panel" hidden>
+      <video muted playsinline hidden></video>
+      <p role="status"></p>
+      <div class="row"><button type="button" class="again" hidden>Centre again</button><button type="button" class="stop">Stop</button></div>
+    </div>
+    <div class="eye-cursor" aria-hidden="true"><i></i></div>
+
+    <script>
+      import { setupEye, loadReader } from '../scripts/eye';
+      const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
+      const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+      setupEye({ panel: q('.eye-panel'), status: q('.eye-panel p'), video: q<HTMLVideoElement>('.eye-panel video'), cursor: q('.eye-cursor'), startButtons: [...document.querySelectorAll<HTMLButtonElement>('[data-eye]')], stop: q<HTMLButtonElement>('.stop'), again: q<HTMLButtonElement>('.again') });
+      (window as any).__testReader = loadReader;
+
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.index a')];
+      const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const i = steps.indexOf(e.target as HTMLElement); document.body.dataset.at = String(i); links.forEach((l, k) => l.toggleAttribute('aria-current', k + 1 === i)); } }, { rootMargin: '-50% 0px -50% 0px' });
+      steps.forEach((s) => io.observe(s));
+
+      (async () => {
+        try {
+          // The layers are printed with these fonts, so load them first.
+          await Promise.all(['800 40px "Mona Sans Variable"', '500 40px "JetBrains Mono Variable"'].map((f) => document.fonts.load(f)));
+          const { startXray } = await import('../scripts/xray');
+          startXray(q<HTMLCanvasElement>('#stage'), steps);
+          document.body.classList.add('ready');
+        } catch (e) { console.warn('3D is not available here, so the page shows text only.', e); document.body.classList.add('flat'); }
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root { --photo: #e4ecf1; --ink: #14202c; --coral: #ff7a56; --film: #03101f; --bone: #e6f5ff; }
+  @media (prefers-color-scheme: dark) { :root { --photo: #34485a; --ink: #f3f9fd; } }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--photo); color: var(--ink); font: 450 1.125rem/1.5 'Mona Sans Variable', system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100lvh; opacity: 0; transition: opacity 0.7s; }
+  .ready #stage { opacity: 1; }
+  header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; min-height: 5rem; padding-inline: clamp(1.25rem, 6vw, 6rem); }
+  header a { color: inherit; text-decoration: none; padding-block: 0.6rem; }
+  header a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+  header nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); }
+  .name { font-weight: 800; font-stretch: 118%; font-size: 1.2rem; }
+  main { position: relative; z-index: 1; pointer-events: none; }
+  main a, main button { pointer-events: auto; }
+  section { min-height: 150lvh; padding-inline: clamp(1.25rem, 6vw, 6rem); }
+  .hero { min-height: 120lvh; } .last { min-height: 100lvh; }
+  .film { color: var(--bone); } #eye { min-height: 170lvh; }
+  .words { position: sticky; top: 0; height: 100svh; max-width: 33rem; display: grid; align-content: center; justify-items: start; gap: 1.4rem; }
+  h1, h2 { margin: 0; font-weight: 800; font-stretch: 122%; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 5vw, 4.6rem); } h2 { font-size: clamp(2.1rem, 3.9vw, 3.5rem); }
+  .tag { display: block; font-size: 0.4em; font-stretch: 100%; letter-spacing: 0; color: var(--coral); margin-bottom: 0.7em; }
+  p { margin: 0; max-width: 29rem; } .words p { font-size: 1.2rem; } .words .small { font-size: 1rem; opacity: 0.8; }
+  p a { color: inherit; text-underline-offset: 0.2em; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .btn { display: inline-flex; align-items: center; min-height: 3.1rem; padding: 0.4rem 1.35rem; border-radius: 99px; border: 2px solid var(--coral); background: var(--coral); color: #1c0a04; font: 700 1.05rem 'Mona Sans Variable', sans-serif; text-decoration: none; cursor: pointer; }
+  .btn.line { background: none; color: inherit; border-color: currentColor; }
+  .btn:hover { filter: brightness(1.12); } .btn.line:hover { background: rgb(127 190 230 / 0.2); } .btn:disabled { opacity: 0.55; cursor: default; }
+  :focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; border-radius: 6px; } .btn:focus-visible { border-radius: 99px; }
+  .index { position: fixed; z-index: 2; right: clamp(1rem, 2.5vw, 2.5rem); top: 50%; transform: translateY(-50%); display: grid; text-align: right; opacity: 0; visibility: hidden; transition: opacity 0.3s; }
+  body:not([data-at='0'], [data-at='7'], :not([data-at])) .index { opacity: 1; visibility: visible; }
+  .index a { color: #9cc3dd; text-decoration: none; padding: 0.4rem 0; font-weight: 600; font-size: 1rem; }
+  .index a:hover, .index a[aria-current] { color: var(--bone); } .index a[aria-current] { color: var(--coral); }
+  .eye-panel { position: fixed; z-index: 5; left: 1rem; bottom: 1rem; width: min(19rem, 100% - 2rem); padding: 0.9rem; background: #06192c; color: var(--bone); border: 1px solid #3f7ea8; border-radius: 14px; display: grid; gap: 0.7rem; }
+  .eye-panel[hidden], .eye-panel [hidden] { display: none; }
+  .eye-panel video { width: 100%; aspect-ratio: 4/3; object-fit: cover; transform: scaleX(-1); border-radius: 8px; }
+  .eye-panel p { font-size: 1rem; line-height: 1.35; }
+  .eye-panel button { min-height: 2.6rem; padding: 0 1rem; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit; font: 600 1rem 'Mona Sans Variable', sans-serif; cursor: pointer; }
+  .eye-cursor { position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none; display: none; } .eye-on .eye-cursor { display: block; }
+  .eye-cursor i { position: absolute; width: 3rem; height: 3rem; margin: -1.5rem; border: 4px solid var(--coral); border-radius: 50%; box-shadow: 0 0 0 2px #03101f88, inset 0 0 0 2px #03101f55; transition: transform 0.12s; }
+  .eye-cursor.shut i { transform: scaleY(0.25); } .eye-cursor.hit i { background: var(--coral); }
+  .aimed { outline: 3px solid var(--coral) !important; outline-offset: 5px; }
+  .eye-on { scroll-behavior: auto; }
+  .flat .film { background: var(--film); }
+  @media (max-width: 860px) {
+    .words { align-content: end; padding-bottom: 2rem; gap: 0.85rem; max-width: none; }
+    .words p { font-size: 1.08rem; line-height: 1.4; } .words .small { font-size: 0.95rem; }
+    .words p { max-width: none; } header { min-height: 4rem; }
+    h1 { font-size: clamp(2.1rem, 9.5vw, 3rem); } h2 { font-size: clamp(1.8rem, 7.6vw, 2.6rem); }
+    .index { display: none; } .btn { min-height: 2.9rem; padding-inline: 1.1rem; font-size: 1rem; }
+    .eye-panel { left: auto; right: 0.75rem; top: 0.75rem; bottom: auto; width: 11.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>

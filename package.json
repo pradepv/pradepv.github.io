@@ -13,6 +13,8 @@
     "@fontsource-variable/anek-tamil": "^6.0.0",
     "@fontsource-variable/baloo-thambi-2": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/mona-sans": "^6.0.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "astro": "^7.5.4",
     "three": "^0.188.0"
   },
